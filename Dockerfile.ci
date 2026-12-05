@@ -6,6 +6,8 @@ RUN apt-get update &&\
     uv --version &&\
     curl --proto '=https' --tlsv1.2 -LsSf https://github.com/j178/prek/releases/download/v0.5.9/prek-installer.sh | env PREK_INSTALL_DIR=/usr/local/bin PREK_NO_MODIFY_PATH=1 sh &&\
     prek --version &&\
+    curl -LsSf https://github.com/nicolas-graves/lfs-s3/releases/download/0.3.0/lfs-s3-linux -o /usr/local/bin/lfs-s3 &&\
+    chmod +x /usr/local/bin/lfs-s3 &&\
     rm -rf /var/lib/apt/lists/*
 
 
@@ -15,4 +17,4 @@ RUN apt-get update &&\
     apt-get install -y --no-install-recommends ca-certificates git &&\
     rm -rf /var/lib/apt/lists/*
 
-COPY --from=tools /usr/local/bin/uv /usr/local/bin/uvx /usr/local/bin/prek /usr/local/bin/
+COPY --from=tools /usr/local/bin/uv /usr/local/bin/uvx /usr/local/bin/prek /usr/local/bin/lfs-s3 /usr/local/bin/
