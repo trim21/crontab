@@ -1,14 +1,21 @@
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS tools
 
+ARG MISE_VERSION
+ARG UV_VERSION
+ARG PREK_VERSION
+ARG LFS_S3_VERSION
+
 RUN apt-get update &&\
     apt-get install -y --no-install-recommends ca-certificates curl &&\
-    curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh &&\
+    export PATH=/root/.local/bin:$PATH &&\
+    curl -LsSf https://mise.run | env MISE_VERSION=${MISE_VERSION} sh &&\
+    mise install-into github:astral-sh/uv@${UV_VERSION} /tmp/uv &&\
+    mise install-into github:j178/prek@${PREK_VERSION} /tmp/prek &&\
+    mise install-into github:nicolas-graves/lfs-s3@${LFS_S3_VERSION} /tmp/lfs-s3 &&\
+    cp /tmp/uv/uv /tmp/uv/uvx /tmp/prek/prek /tmp/lfs-s3/lfs-s3 /usr/local/bin/ &&\
+    rm -rf /tmp/uv /tmp/prek /tmp/lfs-s3 /var/lib/apt/lists/* &&\
     uv --version &&\
-    curl --proto '=https' --tlsv1.2 -LsSf https://github.com/j178/prek/releases/download/v0.5.9/prek-installer.sh | env PREK_INSTALL_DIR=/usr/local/bin PREK_NO_MODIFY_PATH=1 sh &&\
-    prek --version &&\
-    curl -LsSf https://github.com/nicolas-graves/lfs-s3/releases/download/0.3.0/lfs-s3-linux -o /usr/local/bin/lfs-s3 &&\
-    chmod +x /usr/local/bin/lfs-s3 &&\
-    rm -rf /var/lib/apt/lists/*
+    prek --version
 
 
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0

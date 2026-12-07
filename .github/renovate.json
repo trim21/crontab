@@ -5,6 +5,17 @@
     "github>Trim21/renovate-config:js",
     "github>Trim21/renovate-config:app"
   ],
+  "customManagers": [
+    {
+      "customType": "jsonata",
+      "fileFormat": "json",
+      "managerFilePatterns": ["/^ci-tools\\.json$/"],
+      "matchStrings": [
+        "tools.{\"depName\": repo, \"currentValue\": version}"
+      ],
+      "datasourceTemplate": "github-releases"
+    }
+  ],
   "packageRules": [
     {
       "automerge": true,

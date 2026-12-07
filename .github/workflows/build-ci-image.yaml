@@ -7,6 +7,7 @@ on:
       - master
     paths:
       - Dockerfile.ci
+      - ci-tools.json
       - .github/workflows/build-ci-image.yaml
 
 concurrency:
@@ -32,12 +33,21 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - id: tools
+        run: |
+          {
+            echo 'build_args<<EOF'
+            jq -r '.tools[] | "\(.name | ascii_upcase | gsub("-"; "_"))_VERSION=\(.version)"' ci-tools.json
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+
       - uses: docker/build-push-action@v7.4.0
         with:
           context: .
           file: Dockerfile.ci
           platforms: linux/amd64
           push: true
+          build-args: ${{ steps.tools.outputs.build_args }}
           tags: ghcr.io/trim21/ci:latest
           # cache-from: type=gha
           # cache-to: type=gha,mode=max
