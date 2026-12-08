@@ -69,10 +69,14 @@ jobs:
             scoop-bucket-2-${{ matrix.repo.name }}-${{ env.LAST_YEAR }}-
             scoop-bucket-2-${{ matrix.repo.name }}-
 
-      - run: wget https://github.com/trim21/try/releases/latest/download/try_linux_amd64.tar.gz -O- | tar xvz
+      - name: Install try
+        uses: jaxxstorm/action-install-gh-release@v4.0.0
+        with:
+          repo: trim21/try
+          tag: v0.0.17
 
       - name: Run Mirror Script
-        run: ./try --delay 1s --limit 10 -- node dist/mirror_scoop_buckets.js && exit 0
+        run: try --delay 1s --limit 10 -- node dist/mirror_scoop_buckets.js && exit 0
 
         env:
           ACCESS_TOKEN: ${{ secrets.GITEE_TOKEN }}
