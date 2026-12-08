@@ -7,7 +7,10 @@ on:
       - master
     paths:
       - .github/workflows/check-pr-conflicts.yaml
-      - check_pr_conflicts.mjs
+      - src/**
+      - dist/**
+      - package.json
+      - pnpm-lock.yaml
   schedule:
     - cron: "13 5 * * *"
 
@@ -33,6 +36,6 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - run: node check_pr_conflicts.mjs
+      - run: node dist/check_pr_conflicts.js
         env:
           GITHUB_TOKEN: ${{ secrets.PAT_WITH_GIST }}

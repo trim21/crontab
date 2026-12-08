@@ -2,24 +2,32 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import assert from "node:assert";
 
-import { exec as _exec } from "@actions/exec";
+import { exec as _exec, type ExecOptions } from "@actions/exec";
 
 const cwd = process.cwd();
 const repoName = process.env.NAME;
+if (!repoName) {
+  throw new Error("NAME is not set");
+}
 const repoDir = path.join(cwd, "repos", repoName);
-const options = { cwd: repoDir };
+const options: ExecOptions = { cwd: repoDir };
 
-async function exec(cmd, args, opt) {
+async function exec(
+  cmd: string,
+  args: string[],
+  opt?: ExecOptions,
+): Promise<void> {
   await _exec(cmd, args, { ...opt });
 }
 
-async function main() {
-  const ACCESS_TOKEN = process.env.ACCESS_TOKEN;
+async function main(): Promise<void> {
+  const accessToken = process.env.ACCESS_TOKEN;
   const url = process.env.URL;
-  assert(ACCESS_TOKEN.length !== 0, "no access token given");
+  assert(accessToken, "no access token given");
+  assert(url, "no url given");
 
   if (!fs.existsSync(repoDir)) {
-    const remote = `https://trim21:${ACCESS_TOKEN}@gitee.com/scoop-bucket/${repoName}.git`;
+    const remote = `https://trim21:${accessToken}@gitee.com/scoop-bucket/${repoName}.git`;
     await exec("git", ["clone", url, repoDir]);
     await exec("git", ["remote", "add", "gitee", remote], options);
   } else {

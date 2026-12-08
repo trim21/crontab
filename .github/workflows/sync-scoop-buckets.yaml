@@ -7,7 +7,8 @@ on:
       - "master"
     paths:
       - .github/workflows/sync-scoop-buckets.yaml
-      - mirror_scoop_buckets.mjs
+      - src/**
+      - dist/**
       - package.json
       - pnpm-lock.yaml
   schedule:
@@ -51,7 +52,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - run: node common/date.mjs
+      - run: node dist/common/date.js
 
       - name: Repos Cache
         uses: actions/cache@v6.1.0
@@ -71,7 +72,7 @@ jobs:
       - run: wget https://github.com/trim21/try/releases/latest/download/try_linux_amd64.tar.gz -O- | tar xvz
 
       - name: Run Mirror Script
-        run: ./try --delay 1s --limit 10 -- node mirror_scoop_buckets.mjs && exit 0
+        run: ./try --delay 1s --limit 10 -- node dist/mirror_scoop_buckets.js && exit 0
 
         env:
           ACCESS_TOKEN: ${{ secrets.GITEE_TOKEN }}
