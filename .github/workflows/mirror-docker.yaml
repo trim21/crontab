@@ -23,29 +23,29 @@ jobs:
       fail-fast: true
       max-parallel: 1
       matrix:
-        include:
-#          - src: "docker.io/python"
-#            dest: "ghcr.io/trim21/python"
-#            non-overwrite: ""
-#            overwrite: '^3\.1\d+\.\d+(-slim)?$'
-#            overwrite-skip: "0a|0b|0rc|-rc-|windowsservercore|alpine"
+        include: []
+    #          - src: "docker.io/python"
+    #            dest: "ghcr.io/trim21/python"
+    #            non-overwrite: ""
+    #            overwrite: '^3\.1\d+\.\d+(-slim)?$'
+    #            overwrite-skip: "0a|0b|0rc|-rc-|windowsservercore|alpine"
 
-          - src: 'ghcr.io/trim21/python-standalone-mirror-linux-64'
-            dest: 'docker.io/trim21/python-standalone-mirror-linux-64'
-            non-overwrite: ""
-            overwrite: '^.*$'
-            overwrite-skip: ""
+    # - src: 'ghcr.io/trim21/python-standalone-mirror-linux-64'
+    #   dest: 'docker.io/trim21/python-standalone-mirror-linux-64'
+    #   non-overwrite: ""
+    #   overwrite: '^.*$'
+    #   overwrite-skip: ""
 
- #         - src: "docker.io/node"
- #           dest: "ghcr.io/trim21/node"
- #           non-overwrite: ""
- #           overwrite: '^2(2|0).*\d(-slim)?$'
- #           overwrite-skip: "windowsservercore|rc|alpine"
+    #         - src: "docker.io/node"
+    #           dest: "ghcr.io/trim21/node"
+    #           non-overwrite: ""
+    #           overwrite: '^2(2|0).*\d(-slim)?$'
+    #           overwrite-skip: "windowsservercore|rc|alpine"
 
-          - src: "ghcr.io/trim21/bangumi-workers"
-            dest: "trim21/bangumi-workers"
-            non-overwrite: "^(master-.*|v.*)$"
-            overwrite: "^(latest|master)$"
+    # - src: "ghcr.io/trim21/bangumi-workers"
+    #   dest: "trim21/bangumi-workers"
+    #   non-overwrite: "^(master-.*|v.*)$"
+    #   overwrite: "^(latest|master)$"
 
     name: "mirror ${{ matrix.dest }}"
 
