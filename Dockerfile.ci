@@ -22,7 +22,7 @@ RUN cp /tmp/uv/uv /tmp/uv/uvx /tmp/prek/prek /tmp/lfs-s3/lfs-s3 /usr/local/bin/
 RUN uv --version && prek --version
 
 
-FROM ghcr.io/trim21/s3-as-cache:master AS s3cache
+FROM ghcr.io/trim21/s3-as-cache:master@sha256:e75b1ed403561ce4660420d001bda767695b022575137dccc44a5bbf930e631f AS s3cache
 
 
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
