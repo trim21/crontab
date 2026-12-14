@@ -41,6 +41,16 @@ jobs:
             echo 'EOF'
           } >> "$GITHUB_OUTPUT"
 
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "lts/*"
+
+      - id: version
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node dist/next_ci_image_tag.js
+
       - uses: docker/build-push-action@v7.4.0
         with:
           context: .
@@ -48,6 +58,8 @@ jobs:
           platforms: linux/amd64
           push: true
           build-args: ${{ steps.tools.outputs.build_args }}
-          tags: ghcr.io/trim21/ci:latest
+          tags: |
+            ghcr.io/trim21/ci:latest
+            ghcr.io/trim21/ci:${{ steps.version.outputs.tag }}
           # cache-from: type=gha
           # cache-to: type=gha,mode=max
