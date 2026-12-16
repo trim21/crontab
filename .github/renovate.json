@@ -18,6 +18,10 @@
   ],
   "packageRules": [
     {
+      "groupName": "ci-tools",
+      "matchFileNames": ["ci-tools.json"]
+    },
+    {
       "automerge": true,
       "matchPackageNames": ["/renovate/"]
     }
