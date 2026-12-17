@@ -5,14 +5,14 @@
     "github>Trim21/renovate-config:js",
     "github>Trim21/renovate-config:app"
   ],
+  "labels": ["ci:auto-merge", "dependencies"],
+  "rebaseWhen": "conflicted",
   "customManagers": [
     {
       "customType": "jsonata",
       "fileFormat": "json",
       "managerFilePatterns": ["/^ci-tools\\.json$/"],
-      "matchStrings": [
-        "tools.{\"depName\": repo, \"currentValue\": version}"
-      ],
+      "matchStrings": ["tools.{\"depName\": repo, \"currentValue\": version}"],
       "datasourceTemplate": "github-releases"
     }
   ],
@@ -20,10 +20,6 @@
     {
       "groupName": "ci-tools",
       "matchFileNames": ["ci-tools.json"]
-    },
-    {
-      "automerge": true,
-      "matchPackageNames": ["/renovate/"]
     }
   ]
 }

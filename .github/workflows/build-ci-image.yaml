@@ -2,6 +2,9 @@ name: Build CI Image
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - master
   push:
     branches:
       - master
@@ -19,9 +22,36 @@ permissions:
   packages: write
 
 jobs:
-  build:
+  changes:
     runs-on: ubuntu-latest
-    name: "build ghcr.io/trim21/ci"
+    outputs:
+      build: ${{ steps.changes.outputs.build }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - id: changes
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git fetch --no-tags origin "$BASE_REF"
+          changed="$(git diff --name-only "FETCH_HEAD...HEAD")"
+          if grep -Eq '^(Dockerfile\.ci|ci-tools\.json|\.github/workflows/build-ci-image\.yaml)$' <<< "$changed"; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    name: build-ci-image
     steps:
       - uses: actions/checkout@v7.0.1
 
@@ -56,10 +86,17 @@ jobs:
           context: .
           file: Dockerfile.ci
           platforms: linux/amd64
-          push: true
+          push: ${{ github.event_name != 'pull_request' }}
           build-args: ${{ steps.tools.outputs.build_args }}
           tags: |
             ghcr.io/trim21/ci:latest
             ghcr.io/trim21/ci:${{ steps.version.outputs.tag }}
           # cache-from: type=gha
           # cache-to: type=gha,mode=max
+
+  build-ci-image-checks:
+    needs: [changes, build]
+    if: ${{ !cancelled() && needs.changes.result == 'success' && (needs.changes.outputs.build != 'true' || needs.build.result == 'success') }}
+    runs-on: ubuntu-slim
+    steps:
+      - run: echo "all build-ci-image checks passed"
