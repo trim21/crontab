@@ -9,9 +9,9 @@ const SEARCH_QUERIES = [
 ];
 const EXCLUDED_AUTHORS = new Set([
   "trim21",
-  "renovate[bot]",
-  "dependabot[bot]",
-  "dependabot-preview[bot]",
+  "renovate",
+  "dependabot",
+  "dependabot-preview",
 ]);
 const EXCLUDED_REPOSITORIES = new Set(["bangumi/scripts"]);
 
@@ -81,7 +81,9 @@ function isExcludedAuthor(author: PullRequest["author"]): boolean {
   if (!author) {
     return false;
   }
-  return EXCLUDED_AUTHORS.has(author.login.toLowerCase());
+  return EXCLUDED_AUTHORS.has(
+    author.login.toLowerCase().replace(/\[bot\]$/, ""),
+  );
 }
 
 function escapeCell(text: string): string {
