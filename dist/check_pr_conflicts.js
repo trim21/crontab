@@ -96,21 +96,11 @@ function renderReport(pullRequests, mergeability) {
     return lines.join("\n");
 }
 async function updateGist(report) {
-    const { data: gist } = await octokit.request("GET /gists/{gist_id}", {
-        gist_id: GIST_ID,
-    });
-    const files = {
-        [GIST_FILE]: { content: report },
-    };
-    for (const filename of Object.keys(gist.files ?? {})) {
-        if (filename !== GIST_FILE) {
-            files[filename] = null;
-        }
-    }
     await octokit.request("PATCH /gists/{gist_id}", {
         gist_id: GIST_ID,
-        // 删除文件要传 null，octokit 生成的类型没覆盖这个用法
-        files: files,
+        files: {
+            [GIST_FILE]: { content: report },
+        },
     });
 }
 async function main() {

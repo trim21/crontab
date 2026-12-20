@@ -174,23 +174,11 @@ function renderReport(
 }
 
 async function updateGist(report: string): Promise<void> {
-  const { data: gist } = await octokit.request("GET /gists/{gist_id}", {
-    gist_id: GIST_ID,
-  });
-
-  const files: Record<string, { content: string } | null> = {
-    [GIST_FILE]: { content: report },
-  };
-  for (const filename of Object.keys(gist.files ?? {})) {
-    if (filename !== GIST_FILE) {
-      files[filename] = null;
-    }
-  }
-
   await octokit.request("PATCH /gists/{gist_id}", {
     gist_id: GIST_ID,
-    // 删除文件要传 null，octokit 生成的类型没覆盖这个用法
-    files: files as Record<string, { content?: string }>,
+    files: {
+      [GIST_FILE]: { content: report },
+    },
   });
 }
 

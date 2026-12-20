@@ -1,0 +1,41 @@
+name: check external PRs
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+    paths:
+      - .github/workflows/check-external-prs.yaml
+      - src/**
+      - dist/**
+      - package.json
+      - pnpm-lock.yaml
+  schedule:
+    - cron: "43 5 * * *"
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: pnpm/action-setup@v6.1.1
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "lts/*"
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: node dist/check_external_prs.js
+        env:
+          GITHUB_TOKEN: ${{ secrets.PAT_WITH_GIST }}

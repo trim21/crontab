@@ -1,0 +1,103 @@
+import * as core from "@actions/core";
+import { getOctokit } from "@actions/github";
+const GIST_ID = "1f9bc2a382e30218714a71282106887e";
+const GIST_FILE = "external-prs.md";
+const SEARCH_QUERIES = [
+    "is:pr is:open archived:false user:Trim21",
+    "is:pr is:open archived:false user:bangumi",
+];
+const EXCLUDED_AUTHORS = new Set([
+    "trim21",
+    "renovate[bot]",
+    "dependabot[bot]",
+    "dependabot-preview[bot]",
+]);
+const EXCLUDED_REPOSITORIES = new Set(["bangumi/scripts"]);
+const token = process.env.GITHUB_TOKEN;
+if (!token) {
+    throw new Error("GITHUB_TOKEN is not set");
+}
+const octokit = getOctokit(token);
+async function listOpenPullRequests(searchQuery) {
+    const pullRequests = [];
+    let cursor = null;
+    do {
+        const result = await octokit.graphql(`query ($searchQuery: String!, $cursor: String) {
+        search(query: $searchQuery, type: ISSUE, first: 100, after: $cursor) {
+          pageInfo { hasNextPage endCursor }
+          nodes {
+            ... on PullRequest {
+              id
+              number
+              title
+              url
+              isDraft
+              updatedAt
+              author { login }
+              repository { nameWithOwner }
+            }
+          }
+        }
+      }`, { searchQuery, cursor });
+        pullRequests.push(...result.search.nodes);
+        cursor = result.search.pageInfo.hasNextPage
+            ? result.search.pageInfo.endCursor
+            : null;
+    } while (cursor);
+    return pullRequests;
+}
+function isExcludedAuthor(author) {
+    if (!author) {
+        return false;
+    }
+    return EXCLUDED_AUTHORS.has(author.login.toLowerCase());
+}
+function escapeCell(text) {
+    return text.replaceAll("|", "\\|");
+}
+function formatDate(date) {
+    return new Date(date).toISOString().slice(0, 10);
+}
+function renderReport(pullRequests) {
+    const checkedAt = new Date().toISOString().slice(0, 16).replace("T", " ");
+    const lines = [
+        "# Open PRs from others",
+        "",
+        `Checked at ${checkedAt} UTC · ${pullRequests.length} open PRs`,
+        "",
+    ];
+    if (pullRequests.length === 0) {
+        lines.push("No open pull requests from others.", "");
+    }
+    else {
+        lines.push("| Repository | Pull request | Author | Title | Updated |", "| --- | --- | --- | --- | --- |", ...pullRequests.map((pr) => `| ${pr.repository.nameWithOwner} | [#${pr.number}](${pr.url}) | ${escapeCell(pr.author?.login ?? "ghost")} | ${escapeCell(pr.title)} | ${formatDate(pr.updatedAt)} |`), "");
+    }
+    return lines.join("\n");
+}
+async function updateGist(report) {
+    await octokit.request("PATCH /gists/{gist_id}", {
+        gist_id: GIST_ID,
+        files: {
+            [GIST_FILE]: { content: report },
+        },
+    });
+}
+async function main() {
+    const pullRequests = new Map();
+    for (const query of SEARCH_QUERIES) {
+        const found = await listOpenPullRequests(query);
+        core.info(`found ${found.length} open pull requests for query: ${query}`);
+        for (const pr of found) {
+            pullRequests.set(pr.id, pr);
+        }
+    }
+    const externalPullRequests = [...pullRequests.values()].filter((pr) => !isExcludedAuthor(pr.author) &&
+        !EXCLUDED_REPOSITORIES.has(pr.repository.nameWithOwner.toLowerCase()));
+    core.info(`found ${externalPullRequests.length} external pull requests`);
+    const report = renderReport(externalPullRequests);
+    await updateGist(report);
+    core.info(`updated gist ${GIST_ID}`);
+}
+main().catch((error) => {
+    core.setFailed(error);
+});
