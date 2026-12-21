@@ -1,6 +1,6 @@
 {
   "tools": [
-    { "name": "mise", "repo": "jdx/mise", "version": "v2026.12.14" },
+    { "name": "mise", "repo": "jdx/mise", "version": "v2026.12.15" },
     { "name": "uv", "repo": "astral-sh/uv", "version": "0.14.0" },
     { "name": "prek", "repo": "j178/prek", "version": "v0.6.2" },
     { "name": "lfs-s3", "repo": "nicolas-graves/lfs-s3", "version": "0.3.0" }
