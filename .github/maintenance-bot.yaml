@@ -24,8 +24,8 @@ pull_request_rules:
             and:
                 - head =* renovate/lockfile-maintenance-*
                 - created-at > 24h ago
-        - check-success == ci-checks
-        - check-success == build-ci-image-checks
+        - check[ci-checks] == success
+        - check[build-ci-image-checks] == success
       actions:
         queue:
             name: default
