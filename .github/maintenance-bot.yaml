@@ -17,7 +17,7 @@ pull_request_rules:
   - name: automatic merge
     conditions:
       - base == master
-      - 'or(["approved-count >= 1", contains(labels, "ci:auto-merge"))'
+      - 'or(["approved-count >= 1", contains(labels, "ci:auto-merge")])'
       - 'not(and(["head =* renovate/lockfile-maintenance-*", "created-at > 24h ago"]))'
       - check[ci-checks] == success
       - check[build-ci-image-checks] == success
