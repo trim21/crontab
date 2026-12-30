@@ -1,5 +1,6 @@
 import * as core from "@actions/core";
 import { getOctokit } from "@actions/github";
+import { formatShanghaiDate, formatShanghaiDateTime } from "./common/time.js";
 const GIST_ID = "1f9bc2a382e30218714a71282106887e";
 const GIST_FILE = "external-prs.md";
 const SEARCH_QUERIES = [
@@ -55,22 +56,19 @@ function isExcludedAuthor(author) {
 function escapeCell(text) {
     return text.replaceAll("|", "\\|");
 }
-function formatDate(date) {
-    return new Date(date).toISOString().slice(0, 10);
-}
 function renderReport(pullRequests) {
-    const checkedAt = new Date().toISOString().slice(0, 16).replace("T", " ");
+    const checkedAt = formatShanghaiDateTime(new Date());
     const lines = [
         "# Open PRs from others",
         "",
-        `Checked at ${checkedAt} UTC · ${pullRequests.length} open PRs`,
+        `Checked at ${checkedAt} UTC+8 · ${pullRequests.length} open PRs`,
         "",
     ];
     if (pullRequests.length === 0) {
         lines.push("No open pull requests from others.", "");
     }
     else {
-        lines.push("| Repository | Pull request | Author | Title | Updated |", "| --- | --- | --- | --- | --- |", ...pullRequests.map((pr) => `| ${pr.repository.nameWithOwner} | [#${pr.number}](${pr.url}) | ${escapeCell(pr.author?.login ?? "ghost")} | ${escapeCell(pr.title)} | ${formatDate(pr.updatedAt)} |`), "");
+        lines.push("| Repository | Pull request | Author | Title | Updated |", "| --- | --- | --- | --- | --- |", ...pullRequests.map((pr) => `| ${pr.repository.nameWithOwner} | [#${pr.number}](${pr.url}) | ${escapeCell(pr.author?.login ?? "ghost")} | ${escapeCell(pr.title)} | ${formatShanghaiDate(pr.updatedAt)} |`), "");
     }
     return lines.join("\n");
 }

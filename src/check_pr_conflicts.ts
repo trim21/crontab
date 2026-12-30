@@ -1,5 +1,6 @@
 import * as core from "@actions/core";
 import { getOctokit } from "@actions/github";
+import { formatShanghaiDate, formatShanghaiDateTime } from "./common/time.js";
 
 const GIST_ID = "1f9bc2a382e30218714a71282106887e";
 const GIST_FILE = "pr-conflicts.md";
@@ -119,10 +120,6 @@ function escapeCell(text: string): string {
   return text.replaceAll("|", "\\|");
 }
 
-function formatDate(date: string): string {
-  return new Date(date).toISOString().slice(0, 10);
-}
-
 function renderReport(
   pullRequests: PullRequest[],
   mergeability: Map<string, MergeableState>,
@@ -133,12 +130,12 @@ function renderReport(
   const unknown = pullRequests.filter(
     (pr) => mergeability.get(pr.id) === "UNKNOWN",
   );
-  const checkedAt = new Date().toISOString().slice(0, 16).replace("T", " ");
+  const checkedAt = formatShanghaiDateTime(new Date());
 
   const lines = [
     "# Open PR conflicts",
     "",
-    `Checked at ${checkedAt} UTC · ${pullRequests.length} open PRs · ${conflicts.length} conflicting${unknown.length > 0 ? ` · ${unknown.length} unknown` : ""}`,
+    `Checked at ${checkedAt} UTC+8 · ${pullRequests.length} open PRs · ${conflicts.length} conflicting${unknown.length > 0 ? ` · ${unknown.length} unknown` : ""}`,
     "",
   ];
 
@@ -150,7 +147,7 @@ function renderReport(
       "| --- | --- | --- | --- |",
       ...conflicts.map(
         (pr) =>
-          `| ${pr.repository.nameWithOwner} | [#${pr.number}](${pr.url}) | ${escapeCell(pr.title)} | ${formatDate(pr.updatedAt)} |`,
+          `| ${pr.repository.nameWithOwner} | [#${pr.number}](${pr.url}) | ${escapeCell(pr.title)} | ${formatShanghaiDate(pr.updatedAt)} |`,
       ),
       "",
     );
